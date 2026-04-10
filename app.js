@@ -11,6 +11,15 @@ let totalPages = 1;
 let query = "";
 let currentCharacters = [];
 
+function debounce(func, wait) {
+  let timeout;
+
+  return function (...args) {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func(...args), wait);
+  };
+}
+
 async function fetchCharacters() {
   try {
     loader.classList.remove("hidden");
@@ -70,7 +79,7 @@ function renderPagination() {
 prevBtn.addEventListener("click", () => {
   if (currentPage > 1) {
     currentPage--;
-    fetchCharacters();
+    debounce(fetchCharacters, 400);
   }
 });
 
@@ -85,7 +94,8 @@ searchInput.addEventListener("input", (event) => {
   cardDetails.classList.add("hidden");
   query = event.target.value.trim();
 
-  fetchCharacters(query);
+  const debouncedFetch = debounce(fetchCharacters, 400);
+  debouncedFetch();
 });
 
 resultElement.addEventListener("click", (e) => {
